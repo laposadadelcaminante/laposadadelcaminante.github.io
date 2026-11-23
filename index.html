@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de huéspedes · La Posada del Caminante</title>
+<meta name="description" content="Registro de viajeros de La Posada del Caminante, casa rural en Santa Olalla del Cala, Sierra de Aracena (Huelva).">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5b3a29">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%235b3a29'/><path d='M7 16 16 8l9 8M10 14v10h12V14' fill='none' stroke='%23f3e9dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/><path d='M14 24v-5h4v5' fill='none' stroke='%23e0a458' stroke-width='2.2' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f0e7;
+    --card: #fffdf9;
+    --text: #2d241e;
+    --muted: #6f6258;
+    --line: #e2d6c6;
+    --brand: #5b3a29;
+    --brand-dark: #432a1d;
+    --olive: #6b7a4b;
+    --gold: #c98b3a;
+    --error: #b3261e;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  /* Cabecera */
+  .hero {
+    background:
+      radial-gradient(circle at 85% 10%, rgba(201,139,58,.25), transparent 45%),
+      linear-gradient(160deg, #5b3a29 0%, #3f2a1e 100%);
+    color: #f3e9dc;
+    padding: 40px 16px 88px;
+    text-align: center;
+  }
+  .logo {
+    width: 56px; height: 56px; margin: 0 auto 14px;
+    border: 1.5px solid rgba(243,233,220,.5); border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .hero .eyebrow {
+    font-size: .75rem; letter-spacing: .22em; text-transform: uppercase;
+    color: #e0b27a; margin: 0 0 6px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2rem, 7vw, 2.9rem); line-height: 1.1;
+    margin: 0 0 8px;
+  }
+  .hero .place { margin: 0; color: rgba(243,233,220,.8); font-size: .95rem; }
+
+  .wrap { max-width: 660px; margin: -56px auto 0; padding: 0 16px 40px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(63,42,30,.10);
+    padding: 28px 22px;
+  }
+  .card h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: 1.7rem; margin: 0 0 4px; color: var(--brand);
+  }
+  .intro { margin: 0 0 24px; color: var(--muted); font-size: .95rem; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 26px; }
+  legend {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--olive); margin-bottom: 14px; padding: 0;
+  }
+  legend::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: .88rem; font-weight: 500; margin-bottom: 5px; }
+  input {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit; color: inherit;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,139,58,.2); }
+  input.invalid { border-color: var(--error); }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+  .err { font-size: .8rem; color: var(--error); margin-top: 3px; }
+
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--muted); font-weight: 400; }
+  .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+
+  button {
+    width: 100%; margin-top: 14px; padding: 15px;
+    font: inherit; font-weight: 600; letter-spacing: .02em;
+    color: #fff; background: var(--brand);
+    border: 0; border-radius: 9px; cursor: pointer;
+    transition: background .15s;
+  }
+  button:hover { background: var(--brand-dark); }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  .msg { margin-top: 16px; padding: 14px 16px; border-radius: 8px; display: none; background: #fbeaea; color: var(--error); font-size: .9rem; }
+  .msg.show { display: block; }
+
+  .done { text-align: center; padding: 20px 6px 8px; }
+  .done .check {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+    background: #eef1e6; display: grid; place-items: center;
+  }
+  .done h2 { margin-bottom: 8px; }
+  .done p { margin: 0 0 6px; color: var(--muted); }
+
+  footer { text-align: center; color: var(--muted); font-size: .78rem; padding: 22px 16px 0; }
+  footer p { margin: 2px 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="logo" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 16 16 7l11 9M9 13.5V26h14V13.5" stroke="#f3e9dc" stroke-width="2"/>
+      <path d="M13.5 26v-6h5v6" stroke="#e0b27a" stroke-width="2"/>
+    </svg>
+  </div>
+  <p class="eyebrow">Casa rural</p>
+  <h1>La Posada del Caminante</h1>
+  <p class="place">Santa Olalla del Cala · Sierra de Aracena (Huelva)</p>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <form id="form" novalidate>
+      <h2>Registro de huéspedes</h2>
+      <p class="intro">Para agilizar tu llegada, rellena tus datos antes de la entrada. Cada huésped mayor de edad debe completar su propio registro.</p>
+
+      <!-- Campo trampa anti-spam: los humanos no lo ven -->
+      <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <fieldset>
+        <legend>Datos personales</legend>
+        <div class="grid">
+          <div>
+            <label for="nombre">Nombre *</label>
+            <input id="nombre" name="nombre" autocomplete="given-name" required>
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="apellidos">Apellidos *</label>
+            <input id="apellidos" name="apellidos" autocomplete="family-name" required>
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="dni">DNI / NIE / Pasaporte *</label>
+            <input id="dni" name="dni" autocomplete="off" required style="text-transform:uppercase">
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="nacimiento">Fecha de nacimiento *</label>
+            <input id="nacimiento" name="nacimiento" type="date" autocomplete="bday" required>
+            <div class="err"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Domicilio</legend>
+        <div class="grid">
+          <div class="full">
+            <label for="direccion">Dirección *</label>
+            <input id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso" required>
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="cp">Código postal *</label>
+            <input id="cp" name="cp" autocomplete="postal-code" inputmode="numeric" required>
+            <div class="hint">Si es español, la provincia se rellena sola.</div>
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="provincia">Provincia *</label>
+            <input id="provincia" name="provincia" list="provincias" autocomplete="address-level1" required>
+            <datalist id="provincias"></datalist>
+            <div class="err"></div>
+          </div>
+          <div class="full">
+            <label for="municipio">Municipio *</label>
+            <input id="municipio" name="municipio" autocomplete="address-level2" required>
+            <div class="err"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Estancia</legend>
+        <div class="grid">
+          <div>
+            <label for="entrada">Fecha de entrada *</label>
+            <input id="entrada" name="entrada" type="date" required>
+            <div class="err"></div>
+          </div>
+          <div>
+            <label for="salida">Fecha de salida *</label>
+            <input id="salida" name="salida" type="date" required>
+            <div class="err"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <label class="consent">
+        <input type="checkbox" id="consentimiento" required>
+        <span>Acepto que La Posada del Caminante trate mis datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.</span>
+      </label>
+      <div class="err" id="consent-err"></div>
+
+      <button type="submit" id="enviar">Enviar registro</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+
+    <div class="done hidden" id="done" role="status">
+      <div class="check" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6b7a4b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>
+      </div>
+      <h2>¡Gracias, <span id="done-nombre"></span>!</h2>
+      <p>Hemos recibido tu registro correctamente.</p>
+      <p>Te esperamos en La Posada del Caminante.</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>La Posada del Caminante · Vivienda rural VTAR/HU/00384</p>
+    <p>Santa Olalla del Cala, Huelva</p>
+  </footer>
+</main>
+
+<script>
+/* ============ CONFIGURACIÓN ============ */
+// Correo donde llegan los registros. Tras activarlo, FormSubmit te enviará
+// un código aleatorio para poner aquí y que tu correo no se vea en la web.
+const CORREO_DESTINO = "robertodeloma10@gmail.com";
+/* ======================================= */
+
+const PROVINCIAS = {
+  "01":"Araba/Álava","02":"Albacete","03":"Alicante","04":"Almería","05":"Ávila","06":"Badajoz",
+  "07":"Illes Balears","08":"Barcelona","09":"Burgos","10":"Cáceres","11":"Cádiz","12":"Castellón",
+  "13":"Ciudad Real","14":"Córdoba","15":"A Coruña","16":"Cuenca","17":"Girona","18":"Granada",
+  "19":"Guadalajara","20":"Gipuzkoa","21":"Huelva","22":"Huesca","23":"Jaén","24":"León",
+  "25":"Lleida","26":"La Rioja","27":"Lugo","28":"Madrid","29":"Málaga","30":"Murcia",
+  "31":"Navarra","32":"Ourense","33":"Asturias","34":"Palencia","35":"Las Palmas","36":"Pontevedra",
+  "37":"Salamanca","38":"Santa Cruz de Tenerife","39":"Cantabria","40":"Segovia","41":"Sevilla",
+  "42":"Soria","43":"Tarragona","44":"Teruel","45":"Toledo","46":"Valencia","47":"Valladolid",
+  "48":"Bizkaia","49":"Zamora","50":"Zaragoza","51":"Ceuta","52":"Melilla"
+};
+const dl = document.getElementById("provincias");
+Object.values(PROVINCIAS).sort((a,b)=>a.localeCompare(b,"es")).forEach(p => {
+  const o = document.createElement("option"); o.value = p; dl.appendChild(o);
+});
+
+const $ = id => document.getElementById(id);
+const form = $("form");
+
+// Autorrellenar provincia desde el código postal español
+$("cp").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  if (/^\d{5}$/.test(v) && PROVINCIAS[v.slice(0,2)]) $("provincia").value = PROVINCIAS[v.slice(0,2)];
+});
+
+// Validación de letra de DNI/NIE (pasaportes se aceptan tal cual)
+function checkDocumento(v) {
+  v = v.toUpperCase().replace(/[\s-]/g, "");
+  const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+  let m = v.match(/^(\d{8})([A-Z])$/);
+  if (m) return letras[parseInt(m[1],10) % 23] === m[2] ? "" : "La letra del DNI no es correcta.";
+  m = v.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if (m) {
+    const n = parseInt("XYZ".indexOf(m[1]) + m[2], 10);
+    return letras[n % 23] === m[3] ? "" : "La letra del NIE no es correcta.";
+  }
+  return v.length >= 5 ? "" : "Documento demasiado corto.";
+}
+
+const hoy = new Date(); hoy.setHours(0,0,0,0);
+$("nacimiento").max = hoy.toISOString().slice(0,10);
+
+function setErr(input, msg) {
+  const box = input.parentElement.querySelector(".err");
+  if (box) box.textContent = msg;
+  input.classList.toggle("invalid", !!msg);
+  return !msg;
+}
+
+function validar() {
+  let ok = true;
+  form.querySelectorAll("input[required]:not([type=checkbox])").forEach(i => {
+    ok = setErr(i, i.value.trim() ? "" : "Campo obligatorio.") && ok;
+  });
+  if ($("dni").value.trim()) ok = setErr($("dni"), checkDocumento($("dni").value)) && ok;
+  const nac = $("nacimiento").value;
+  if (nac && new Date(nac) > hoy) ok = setErr($("nacimiento"), "La fecha no puede ser futura.") && ok;
+  const ent = $("entrada").value, sal = $("salida").value;
+  if (ent && sal && sal <= ent) ok = setErr($("salida"), "Debe ser posterior a la entrada.") && ok;
+  const c = $("consentimiento").checked;
+  $("consent-err").textContent = c ? "" : "Debes aceptar para continuar.";
+  return ok && c;
+}
+
+form.querySelectorAll("input").forEach(i => i.addEventListener("input", () => setErr(i, "")));
+
+const fmt = s => s ? s.split("-").reverse().join("/") : "";
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  $("msg").classList.remove("show");
+  if (!validar()) {
+    const first = form.querySelector(".invalid");
+    if (first) first.focus();
+    return;
+  }
+  if (form._honey.value) return; // bot
+
+  const nombreCompleto = $("nombre").value.trim() + " " + $("apellidos").value.trim();
+  const datos = {
+    "Nombre": $("nombre").value.trim(),
+    "Apellidos": $("apellidos").value.trim(),
+    "DNI / NIE / Pasaporte": $("dni").value.trim().toUpperCase(),
+    "Fecha de nacimiento": fmt($("nacimiento").value),
+    "Dirección": $("direccion").value.trim(),
+    "Código postal": $("cp").value.trim(),
+    "Provincia": $("provincia").value.trim(),
+    "Municipio": $("municipio").value.trim(),
+    "Fecha de entrada": fmt($("entrada").value),
+    "Fecha de salida": fmt($("salida").value),
+    "_subject": "Posada del Caminante · Nuevo huésped: " + nombreCompleto + " (" + fmt($("entrada").value) + ")",
+    "_template": "table"
+  };
+
+  const btn = $("enviar");
+  btn.disabled = true; btn.textContent = "Enviando…";
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CORREO_DESTINO), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(datos)
+    });
+    const res = await r.json().catch(() => ({}));
+    if (r.ok && String(res.success) === "true") {
+      $("done-nombre").textContent = $("nombre").value.trim();
+      form.classList.add("hidden");
+      $("done").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      throw new Error(res.message || "Error " + r.status);
+    }
+  } catch (err) {
+    $("msg").textContent = "No se pudo enviar el registro. Inténtalo de nuevo en unos minutos. (" + err.message + ")";
+    $("msg").classList.add("show");
+  } finally {
+    btn.disabled = false; btn.textContent = "Enviar registro";
+  }
+});
+</script>
+</body>
+</html>
