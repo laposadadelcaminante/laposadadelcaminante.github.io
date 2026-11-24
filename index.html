@@ -213,6 +213,7 @@
           <div class="full">
             <label for="personas" data-i18n="people"></label>
             <select id="personas"></select>
+            <div class="hint" data-i18n="people_hint"></div>
           </div>
         </div>
       </fieldset>
@@ -313,8 +314,9 @@
 /* ============ CONFIGURACIÓN ============ */
 // Correo donde llegan los registros. Tras activarlo, FormSubmit te enviará
 // un código aleatorio para poner aquí y que tu correo no se vea en la web.
-const CORREO_DESTINO = "robertodeloma10@gmail.com";
+const CORREO_DESTINO = "laposadadelcaminante@gmail.com";
 const MAX_PERSONAS = 10;
+const EDAD_DNI = 16; // A partir de esta edad el DNI/pasaporte es obligatorio
 /* ======================================= */
 
 /* ---------- Textos en español e inglés ---------- */
@@ -328,6 +330,7 @@ const TEXTOS = {
     checkin: "Fecha de entrada *",
     checkout: "Fecha de salida *",
     people: "Número de personas *",
+    people_hint: "No es necesario indicar a los menores de 16 años.",
     person: "persona", persons: "personas",
     guest: "Huésped {n}",
     holder: "Titular de la reserva",
@@ -335,7 +338,7 @@ const TEXTOS = {
     surname: "Apellidos *",
     birth: "Fecha de nacimiento *",
     doc: "DNI / NIE / Pasaporte",
-    doc_hint: "Opcional para menores de 14 años.",
+    doc_hint: "No es necesario para menores de 16 años.",
     home: "Domicilio",
     same: "Mismo domicilio que el huésped 1",
     address: "Dirección *",
@@ -370,6 +373,7 @@ const TEXTOS = {
     checkin: "Check-in date *",
     checkout: "Check-out date *",
     people: "Number of guests *",
+    people_hint: "Children under 16 do not need to be included.",
     person: "guest", persons: "guests",
     guest: "Guest {n}",
     holder: "Main guest",
@@ -377,7 +381,7 @@ const TEXTOS = {
     surname: "Surname(s) *",
     birth: "Date of birth *",
     doc: "ID card / Passport",
-    doc_hint: "Optional for children under 14.",
+    doc_hint: "Not required for children under 16.",
     home: "Home address",
     same: "Same address as guest 1",
     address: "Address *",
@@ -504,10 +508,10 @@ function crearHuesped(i) {
     if (/^\d{5}$/.test(v) && PROVINCIAS[v.slice(0,2)]) f("provincia").value = PROVINCIAS[v.slice(0,2)];
   });
 
-  // DNI opcional para menores de 14
+  // DNI solo obligatorio a partir de EDAD_DNI años
   f("nacimiento").addEventListener("change", () => {
     const e = edad(f("nacimiento").value);
-    const menor = e !== null && e < 14;
+    const menor = e !== null && e < EDAD_DNI;
     node.querySelector(".dni-req").classList.toggle("hidden", menor);
     node.querySelector(".dni-hint").classList.toggle("hidden", !menor);
     if (menor && !f("dni").value.trim()) setErr(f("dni"), "");
@@ -558,7 +562,7 @@ function validar() {
     const e = edad(nac);
     const dni = f("dni").value.trim();
     if (dni) ok = setErr(f("dni"), checkDocumento(dni)) && ok;
-    else if (!(e !== null && e < 14)) ok = setErr(f("dni"), "err_required") && ok;
+    else if (!(e !== null && e < EDAD_DNI)) ok = setErr(f("dni"), "err_required") && ok;
     else setErr(f("dni"), "");
 
     const compartido = idx > 0 && f("mismo").checked;
@@ -610,7 +614,7 @@ form.addEventListener("submit", async e => {
     const src = (idx > 0 && g.querySelector('[data-f="mismo"]').checked) ? g1 : g;
     datos[p + "Nombre"] = val(g, "nombre");
     datos[p + "Apellidos"] = val(g, "apellidos");
-    datos[p + "DNI / NIE / Pasaporte"] = val(g, "dni").toUpperCase() || "(menor de 14, sin documento)";
+    datos[p + "DNI / NIE / Pasaporte"] = val(g, "dni").toUpperCase() || "(menor de 16, sin documento)";
     datos[p + "Fecha de nacimiento"] = fmt(val(g, "nacimiento"));
     datos[p + "Dirección"] = val(src, "direccion");
     datos[p + "Código postal"] = val(src, "cp");
