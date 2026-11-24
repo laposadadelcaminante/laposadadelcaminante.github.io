@@ -38,13 +38,27 @@
 
   /* Cabecera */
   .hero {
+    position: relative;
     background:
       radial-gradient(circle at 85% 10%, rgba(201,139,58,.25), transparent 45%),
       linear-gradient(160deg, #5b3a29 0%, #3f2a1e 100%);
     color: #f3e9dc;
-    padding: 40px 16px 88px;
+    padding: 52px 16px 88px;
     text-align: center;
   }
+  .lang {
+    position: absolute; top: 14px; right: 16px;
+    display: flex; gap: 2px; padding: 3px;
+    border: 1px solid rgba(243,233,220,.35); border-radius: 999px;
+  }
+  .lang button {
+    width: auto; margin: 0; padding: 4px 11px;
+    font-size: .78rem; font-weight: 600; letter-spacing: .06em;
+    color: rgba(243,233,220,.75); background: transparent;
+    border-radius: 999px;
+  }
+  .lang button:hover { background: rgba(243,233,220,.12); }
+  .lang button[aria-pressed="true"] { background: #f3e9dc; color: var(--brand); }
   .logo {
     width: 56px; height: 56px; margin: 0 auto 14px;
     border: 1.5px solid rgba(243,233,220,.5); border-radius: 50%;
@@ -91,10 +105,7 @@
     margin: 0 0 18px;
     background: #fff;
   }
-  .guest-head {
-    display: flex; align-items: center; gap: 10px;
-    margin: 0 0 16px;
-  }
+  .guest-head { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
   .guest-num {
     width: 30px; height: 30px; flex: none; border-radius: 50%;
     background: var(--brand); color: #f3e9dc;
@@ -102,13 +113,12 @@
     font-weight: 600; font-size: .9rem;
   }
   .guest-head h3 { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; margin: 0; color: var(--brand); }
-  .guest-head .tag { font-size: .75rem; color: var(--muted); margin-left: auto; }
+  .guest-head .tag { font-size: .75rem; color: var(--muted); margin-left: auto; text-align: right; }
   .guest .sub { margin-top: 18px; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
   .full { grid-column: 1 / -1; }
   @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
-  .field { margin-bottom: 0; }
 
   label { display: block; font-size: .88rem; font-weight: 500; margin-bottom: 5px; }
   input, select {
@@ -163,13 +173,17 @@
 <body>
 
 <header class="hero">
+  <div class="lang" role="group" aria-label="Idioma / Language">
+    <button type="button" data-lang="es" aria-pressed="true">ES</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
   <div class="logo" aria-hidden="true">
     <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M5 16 16 7l11 9M9 13.5V26h14V13.5" stroke="#f3e9dc" stroke-width="2"/>
       <path d="M13.5 26v-6h5v6" stroke="#e0b27a" stroke-width="2"/>
     </svg>
   </div>
-  <p class="eyebrow">Casa rural</p>
+  <p class="eyebrow" data-i18n="eyebrow">Casa rural</p>
   <h1>La Posada del Caminante</h1>
   <p class="place">Santa Olalla del Cala · Sierra de Aracena (Huelva)</p>
 </header>
@@ -177,27 +191,27 @@
 <main class="wrap">
   <div class="card">
     <form id="form" novalidate>
-      <h2>Registro de huéspedes</h2>
-      <p class="intro">Para agilizar tu llegada, indica las fechas de tu estancia y los datos de todas las personas que se alojarán.</p>
+      <h2 data-i18n="title">Registro de huéspedes</h2>
+      <p class="intro" data-i18n="intro"></p>
 
       <!-- Campo trampa anti-spam: los humanos no lo ven -->
       <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <fieldset>
-        <legend>Estancia</legend>
+        <legend data-i18n="stay"></legend>
         <div class="grid">
           <div>
-            <label for="entrada">Fecha de entrada *</label>
+            <label for="entrada" data-i18n="checkin"></label>
             <input id="entrada" type="date" required>
             <div class="err"></div>
           </div>
           <div>
-            <label for="salida">Fecha de salida *</label>
+            <label for="salida" data-i18n="checkout"></label>
             <input id="salida" type="date" required>
             <div class="err"></div>
           </div>
           <div class="full">
-            <label for="personas">Número de personas *</label>
+            <label for="personas" data-i18n="people"></label>
             <select id="personas"></select>
           </div>
         </div>
@@ -207,11 +221,11 @@
 
       <label class="consent">
         <input type="checkbox" id="consentimiento" required>
-        <span>Acepto que La Posada del Caminante trate estos datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.</span>
+        <span data-i18n="consent"></span>
       </label>
       <div class="err" id="consent-err"></div>
 
-      <button type="submit" id="enviar">Enviar registro</button>
+      <button type="submit" id="enviar" data-i18n="submit"></button>
       <div class="msg" id="msg" role="alert"></div>
     </form>
 
@@ -219,14 +233,14 @@
       <div class="tick" aria-hidden="true">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6b7a4b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>
       </div>
-      <h2>¡Gracias, <span id="done-nombre"></span>!</h2>
-      <p id="done-texto">Hemos recibido tu registro correctamente.</p>
-      <p>Te esperamos en La Posada del Caminante.</p>
+      <h2 id="done-title"></h2>
+      <p id="done-texto"></p>
+      <p data-i18n="done_wait"></p>
     </div>
   </div>
 
   <footer>
-    <p>La Posada del Caminante · Vivienda rural VTAR/HU/00384</p>
+    <p>La Posada del Caminante · <span data-i18n="reg"></span> VTAR/HU/00384</p>
     <p>Santa Olalla del Cala, Huelva</p>
   </footer>
 </main>
@@ -235,57 +249,57 @@
   <section class="guest">
     <div class="guest-head">
       <span class="guest-num"></span>
-      <h3></h3>
+      <h3 data-i18n="guest"></h3>
       <span class="tag"></span>
     </div>
     <div class="grid">
       <div>
-        <label>Nombre *</label>
+        <label data-i18n="name"></label>
         <input data-f="nombre" autocomplete="given-name" required>
         <div class="err"></div>
       </div>
       <div>
-        <label>Apellidos *</label>
+        <label data-i18n="surname"></label>
         <input data-f="apellidos" autocomplete="family-name" required>
         <div class="err"></div>
       </div>
       <div>
-        <label>Fecha de nacimiento *</label>
+        <label data-i18n="birth"></label>
         <input data-f="nacimiento" type="date" autocomplete="bday" required>
         <div class="err"></div>
       </div>
       <div>
-        <label>DNI / NIE / Pasaporte <span class="dni-req">*</span></label>
+        <label><span data-i18n="doc"></span> <span class="dni-req">*</span></label>
         <input data-f="dni" autocomplete="off" style="text-transform:uppercase">
-        <div class="hint dni-hint hidden">Opcional para menores de 14 años.</div>
+        <div class="hint dni-hint hidden" data-i18n="doc_hint"></div>
         <div class="err"></div>
       </div>
     </div>
 
-    <div class="sub">Domicilio</div>
+    <div class="sub" data-i18n="home"></div>
     <label class="check-line same-wrap">
       <input type="checkbox" data-f="mismo" checked>
-      Mismo domicilio que el huésped 1
+      <span data-i18n="same"></span>
     </label>
     <div class="grid addr">
       <div class="full">
-        <label>Dirección *</label>
-        <input data-f="direccion" autocomplete="street-address" placeholder="Calle, número, piso" required>
+        <label data-i18n="address"></label>
+        <input data-f="direccion" autocomplete="street-address" data-i18n-ph="address_ph" required>
         <div class="err"></div>
       </div>
       <div>
-        <label>Código postal *</label>
-        <input data-f="cp" autocomplete="postal-code" inputmode="numeric" required>
-        <div class="hint">Si es español, la provincia se rellena sola.</div>
+        <label data-i18n="cp"></label>
+        <input data-f="cp" autocomplete="postal-code" required>
+        <div class="hint" data-i18n="cp_hint"></div>
         <div class="err"></div>
       </div>
       <div>
-        <label>Provincia *</label>
+        <label data-i18n="province"></label>
         <input data-f="provincia" list="provincias" autocomplete="address-level1" required>
         <div class="err"></div>
       </div>
       <div class="full">
-        <label>Municipio *</label>
+        <label data-i18n="town"></label>
         <input data-f="municipio" autocomplete="address-level2" required>
         <div class="err"></div>
       </div>
@@ -303,6 +317,119 @@ const CORREO_DESTINO = "robertodeloma10@gmail.com";
 const MAX_PERSONAS = 10;
 /* ======================================= */
 
+/* ---------- Textos en español e inglés ---------- */
+const TEXTOS = {
+  es: {
+    doc_title: "Registro de huéspedes · La Posada del Caminante",
+    eyebrow: "Casa rural",
+    title: "Registro de huéspedes",
+    intro: "Para agilizar tu llegada, indica las fechas de tu estancia y los datos de todas las personas que se alojarán.",
+    stay: "Estancia",
+    checkin: "Fecha de entrada *",
+    checkout: "Fecha de salida *",
+    people: "Número de personas *",
+    person: "persona", persons: "personas",
+    guest: "Huésped {n}",
+    holder: "Titular de la reserva",
+    name: "Nombre *",
+    surname: "Apellidos *",
+    birth: "Fecha de nacimiento *",
+    doc: "DNI / NIE / Pasaporte",
+    doc_hint: "Opcional para menores de 14 años.",
+    home: "Domicilio",
+    same: "Mismo domicilio que el huésped 1",
+    address: "Dirección *",
+    address_ph: "Calle, número, piso",
+    cp: "Código postal *",
+    cp_hint: "Si es español, la provincia se rellena sola.",
+    province: "Provincia *",
+    town: "Municipio *",
+    consent: "Acepto que La Posada del Caminante trate estos datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.",
+    submit: "Enviar registro",
+    sending: "Enviando…",
+    err_required: "Campo obligatorio.",
+    err_after: "Debe ser posterior a la entrada.",
+    err_future: "La fecha no puede ser futura.",
+    err_dni: "La letra del DNI no es correcta.",
+    err_nie: "La letra del NIE no es correcta.",
+    err_doc: "Documento no válido.",
+    err_consent: "Debes aceptar para continuar.",
+    err_send: "No se pudo enviar el registro. Inténtalo de nuevo en unos minutos.",
+    done_title: "¡Gracias, {name}!",
+    done_one: "Hemos recibido tu registro correctamente.",
+    done_many: "Hemos recibido correctamente el registro de las {n} personas.",
+    done_wait: "Te esperamos en La Posada del Caminante.",
+    reg: "Vivienda rural"
+  },
+  en: {
+    doc_title: "Guest registration · La Posada del Caminante",
+    eyebrow: "Country house",
+    title: "Guest registration",
+    intro: "To speed up your check-in, please enter the dates of your stay and the details of everyone who will be staying.",
+    stay: "Your stay",
+    checkin: "Check-in date *",
+    checkout: "Check-out date *",
+    people: "Number of guests *",
+    person: "guest", persons: "guests",
+    guest: "Guest {n}",
+    holder: "Main guest",
+    name: "First name *",
+    surname: "Surname(s) *",
+    birth: "Date of birth *",
+    doc: "ID card / Passport",
+    doc_hint: "Optional for children under 14.",
+    home: "Home address",
+    same: "Same address as guest 1",
+    address: "Address *",
+    address_ph: "Street, number, floor",
+    cp: "Postcode / ZIP *",
+    cp_hint: "Spanish postcodes fill in the province automatically.",
+    province: "Province / State / Region *",
+    town: "Town / City *",
+    consent: "I agree that La Posada del Caminante may process this data solely for the mandatory guest registration required by Spanish law, in accordance with the GDPR.",
+    submit: "Submit registration",
+    sending: "Sending…",
+    err_required: "This field is required.",
+    err_after: "Must be after the check-in date.",
+    err_future: "Date cannot be in the future.",
+    err_dni: "The DNI letter is not correct.",
+    err_nie: "The NIE letter is not correct.",
+    err_doc: "Invalid document number.",
+    err_consent: "You must accept to continue.",
+    err_send: "The registration could not be sent. Please try again in a few minutes.",
+    done_title: "Thank you, {name}!",
+    done_one: "We have received your registration.",
+    done_many: "We have received the registration for all {n} guests.",
+    done_wait: "We look forward to welcoming you at La Posada del Caminante.",
+    reg: "Registered rural home"
+  }
+};
+
+let lang = "es";
+const t = (k, vars = {}) => (TEXTOS[lang][k] || k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? "");
+
+function aplicarIdioma() {
+  document.documentElement.lang = lang;
+  document.title = t("doc_title");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n, { n: el.dataset.n || "" });
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll(".err[data-k]").forEach(el => el.textContent = el.dataset.k ? t(el.dataset.k) : "");
+  document.querySelectorAll(".guest .tag").forEach(el => el.textContent = el.dataset.holder ? t("holder") : "");
+  [...$("personas").options].forEach(o => o.textContent = o.value + " " + t(o.value === "1" ? "person" : "persons"));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  if (!$("enviar").disabled) $("enviar").textContent = t("submit");
+  if ($("done-title").dataset.name) pintarGracias();
+}
+
+function cambiarIdioma(l) {
+  lang = TEXTOS[l] ? l : "es";
+  try { localStorage.setItem("posada-lang", lang); } catch (e) {}
+  aplicarIdioma();
+}
+
+/* ---------- Datos fijos ---------- */
 const PROVINCIAS = {
   "01":"Araba/Álava","02":"Albacete","03":"Alicante","04":"Almería","05":"Ávila","06":"Badajoz",
   "07":"Illes Balears","08":"Barcelona","09":"Burgos","10":"Cáceres","11":"Cádiz","12":"Castellón",
@@ -322,9 +449,7 @@ Object.values(PROVINCIAS).sort((a,b)=>a.localeCompare(b,"es")).forEach(p => {
   const o = document.createElement("option"); o.value = p; $("provincias").appendChild(o);
 });
 for (let n = 1; n <= MAX_PERSONAS; n++) {
-  const o = document.createElement("option");
-  o.value = n; o.textContent = n + (n === 1 ? " persona" : " personas");
-  $("personas").appendChild(o);
+  const o = document.createElement("option"); o.value = n; $("personas").appendChild(o);
 }
 
 const hoy = new Date(); hoy.setHours(0,0,0,0);
@@ -338,19 +463,27 @@ function edad(iso) {
   return e;
 }
 
+/* ---------- Errores (guardan la clave para poder traducirse) ---------- */
+function setErr(input, key) {
+  const box = input.parentElement.querySelector(".err");
+  if (box) { box.dataset.k = key || ""; box.textContent = key ? t(key) : ""; }
+  input.classList.toggle("invalid", !!key);
+  return !key;
+}
+
 /* ---------- Bloques de huésped ---------- */
 function crearHuesped(i) {
   const node = $("guest-tpl").content.firstElementChild.cloneNode(true);
   node.querySelector(".guest-num").textContent = i;
-  node.querySelector("h3").textContent = "Huésped " + i;
-  node.querySelector(".tag").textContent = i === 1 ? "Titular de la reserva" : "";
+  node.querySelector("h3").dataset.n = i;
+  if (i === 1) node.querySelector(".tag").dataset.holder = "1";
   const f = name => node.querySelector('[data-f="' + name + '"]');
 
   // ids únicos para que las etiquetas funcionen
   node.querySelectorAll("[data-f]").forEach(inp => {
     inp.id = "h" + i + "-" + inp.dataset.f;
-    const lab = inp.closest("div, label")?.querySelector("label");
-    if (lab && lab.tagName === "LABEL" && !lab.contains(inp)) lab.htmlFor = inp.id;
+    const lab = inp.parentElement.querySelector("label");
+    if (lab && !lab.contains(inp)) lab.htmlFor = inp.id;
   });
 
   f("nacimiento").max = hoyISO;
@@ -365,7 +498,7 @@ function crearHuesped(i) {
     toggle();
   }
 
-  // Provincia automática desde CP
+  // Provincia automática desde CP español
   f("cp").addEventListener("input", e => {
     const v = e.target.value.trim();
     if (/^\d{5}$/.test(v) && PROVINCIAS[v.slice(0,2)]) f("provincia").value = PROVINCIAS[v.slice(0,2)];
@@ -380,8 +513,8 @@ function crearHuesped(i) {
     if (menor && !f("dni").value.trim()) setErr(f("dni"), "");
   });
 
-  node.querySelectorAll("input").forEach(inp => ["input", "change"].forEach(t =>
-    inp.addEventListener(t, () => { if (inp.value.trim()) setErr(inp, ""); })));
+  node.querySelectorAll("input").forEach(inp => ["input", "change"].forEach(ev =>
+    inp.addEventListener(ev, () => { if (inp.value.trim()) setErr(inp, ""); })));
   return node;
 }
 
@@ -389,50 +522,43 @@ function ajustarHuespedes() {
   const n = parseInt($("personas").value, 10);
   while (guestsBox.children.length < n) guestsBox.appendChild(crearHuesped(guestsBox.children.length + 1));
   while (guestsBox.children.length > n) guestsBox.lastElementChild.remove();
+  aplicarIdioma();
 }
 $("personas").addEventListener("change", ajustarHuespedes);
-ajustarHuespedes();
 
 /* ---------- Validación ---------- */
 function checkDocumento(v) {
   v = v.toUpperCase().replace(/[\s-]/g, "");
   const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
   let m = v.match(/^(\d{8})([A-Z])$/);
-  if (m) return letras[parseInt(m[1],10) % 23] === m[2] ? "" : "La letra del DNI no es correcta.";
+  if (m) return letras[parseInt(m[1],10) % 23] === m[2] ? "" : "err_dni";
   m = v.match(/^([XYZ])(\d{7})([A-Z])$/);
   if (m) {
     const n = parseInt("XYZ".indexOf(m[1]) + m[2], 10);
-    return letras[n % 23] === m[3] ? "" : "La letra del NIE no es correcta.";
+    return letras[n % 23] === m[3] ? "" : "err_nie";
   }
-  return v.length >= 5 ? "" : "Documento no válido.";
-}
-
-function setErr(input, msg) {
-  const box = input.parentElement.querySelector(".err");
-  if (box) box.textContent = msg;
-  input.classList.toggle("invalid", !!msg);
-  return !msg;
+  return v.length >= 5 ? "" : "err_doc";
 }
 
 function validar() {
   let ok = true;
-  const req = inp => ok = setErr(inp, inp.value.trim() ? "" : "Campo obligatorio.") && ok;
+  const req = inp => ok = setErr(inp, inp.value.trim() ? "" : "err_required") && ok;
 
   req($("entrada")); req($("salida"));
   if ($("entrada").value && $("salida").value && $("salida").value <= $("entrada").value)
-    ok = setErr($("salida"), "Debe ser posterior a la entrada.") && ok;
+    ok = setErr($("salida"), "err_after") && ok;
 
   [...guestsBox.children].forEach((g, idx) => {
     const f = name => g.querySelector('[data-f="' + name + '"]');
     ["nombre", "apellidos", "nacimiento"].forEach(n => req(f(n)));
 
     const nac = f("nacimiento").value;
-    if (nac && nac > hoyISO) ok = setErr(f("nacimiento"), "La fecha no puede ser futura.") && ok;
+    if (nac && nac > hoyISO) ok = setErr(f("nacimiento"), "err_future") && ok;
 
     const e = edad(nac);
     const dni = f("dni").value.trim();
     if (dni) ok = setErr(f("dni"), checkDocumento(dni)) && ok;
-    else if (!(e !== null && e < 14)) ok = setErr(f("dni"), "Campo obligatorio.") && ok;
+    else if (!(e !== null && e < 14)) ok = setErr(f("dni"), "err_required") && ok;
     else setErr(f("dni"), "");
 
     const compartido = idx > 0 && f("mismo").checked;
@@ -440,11 +566,19 @@ function validar() {
   });
 
   const c = $("consentimiento").checked;
-  $("consent-err").textContent = c ? "" : "Debes aceptar para continuar.";
+  $("consent-err").dataset.k = c ? "" : "err_consent";
+  $("consent-err").textContent = c ? "" : t("err_consent");
   return ok && c;
 }
-["entrada", "salida"].forEach(id => ["input", "change"].forEach(t =>
-  $(id).addEventListener(t, () => { if ($(id).value) setErr($(id), ""); })));
+["entrada", "salida"].forEach(id => ["input", "change"].forEach(ev =>
+  $(id).addEventListener(ev, () => { if ($(id).value) setErr($(id), ""); })));
+
+/* ---------- Pantalla de gracias ---------- */
+function pintarGracias() {
+  const d = $("done-title").dataset;
+  $("done-title").textContent = t("done_title", { name: d.name });
+  $("done-texto").textContent = d.n === "1" ? t("done_one") : t("done_many", { n: d.n });
+}
 
 /* ---------- Envío ---------- */
 const fmt = s => s ? s.split("-").reverse().join("/") : "";
@@ -464,10 +598,12 @@ form.addEventListener("submit", async e => {
   const g1 = guests[0];
   const n = guests.length;
 
+  // El correo siempre llega en español
   const datos = {
     "Fecha de entrada": fmt($("entrada").value),
     "Fecha de salida": fmt($("salida").value),
-    "Número de personas": String(n)
+    "Número de personas": String(n),
+    "Idioma del formulario": lang === "en" ? "Inglés" : "Español"
   };
   guests.forEach((g, idx) => {
     const p = "Huésped " + (idx + 1) + " · ";
@@ -487,7 +623,7 @@ form.addEventListener("submit", async e => {
   datos["_template"] = "table";
 
   const btn = $("enviar");
-  btn.disabled = true; btn.textContent = "Enviando…";
+  btn.disabled = true; btn.textContent = t("sending");
   try {
     const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CORREO_DESTINO), {
       method: "POST",
@@ -496,10 +632,9 @@ form.addEventListener("submit", async e => {
     });
     const res = await r.json().catch(() => ({}));
     if (r.ok && String(res.success) === "true") {
-      $("done-nombre").textContent = val(g1, "nombre");
-      $("done-texto").textContent = n === 1
-        ? "Hemos recibido tu registro correctamente."
-        : "Hemos recibido correctamente el registro de las " + n + " personas.";
+      $("done-title").dataset.name = val(g1, "nombre");
+      $("done-title").dataset.n = String(n);
+      pintarGracias();
       form.classList.add("hidden");
       $("done").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -507,12 +642,22 @@ form.addEventListener("submit", async e => {
       throw new Error(res.message || "Error " + r.status);
     }
   } catch (err) {
-    $("msg").textContent = "No se pudo enviar el registro. Inténtalo de nuevo en unos minutos. (" + err.message + ")";
+    $("msg").textContent = t("err_send") + " (" + err.message + ")";
     $("msg").classList.add("show");
   } finally {
-    btn.disabled = false; btn.textContent = "Enviar registro";
+    btn.disabled = false; btn.textContent = t("submit");
   }
 });
+
+/* ---------- Idioma inicial: ?lang=en, elección guardada o idioma del navegador ---------- */
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => cambiarIdioma(b.dataset.lang)));
+(function () {
+  let l = new URLSearchParams(location.search).get("lang");
+  if (!l) { try { l = localStorage.getItem("posada-lang"); } catch (e) {} }
+  if (!l) l = (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+  lang = TEXTOS[l] ? l : "es";
+  ajustarHuespedes();
+})();
 </script>
 </body>
 </html>
