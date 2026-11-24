@@ -312,9 +312,9 @@
 
 <script>
 /* ============ CONFIGURACIÓN ============ */
-// Correo donde llegan los registros. Tras activarlo, FormSubmit te enviará
-// un código aleatorio para poner aquí y que tu correo no se vea en la web.
-const CORREO_DESTINO = "laposadadelcaminante@gmail.com";
+// Código de FormSubmit que sustituye al correo de destino, para que no se vea en la web.
+// Los registros llegan al correo con el que se activó el formulario.
+const FORM_ID = "d89551ef0a0e4f717b3c00fa1181d6a0";
 const MAX_PERSONAS = 10;
 const EDAD_DNI = 16; // A partir de esta edad el DNI/pasaporte es obligatorio
 /* ======================================= */
@@ -603,33 +603,33 @@ form.addEventListener("submit", async e => {
   const n = guests.length;
 
   // El correo siempre llega en español
+  const entrada = fmt($("entrada").value), salida = fmt($("salida").value);
+  const noches = Math.round((new Date($("salida").value) - new Date($("entrada").value)) / 864e5);
+  const txtNoches = noches + (noches === 1 ? " noche" : " noches");
+  const txtPersonas = n + (n === 1 ? " persona" : " personas");
   const datos = {
-    "Fecha de entrada": fmt($("entrada").value),
-    "Fecha de salida": fmt($("salida").value),
-    "Número de personas": String(n),
-    "Idioma del formulario": lang === "en" ? "Inglés" : "Español"
+    "📅 Estancia": entrada + " → " + salida + "  (" + txtNoches + ")",
+    "👥 Personas": txtPersonas,
+    "🌐 Idioma": lang === "en" ? "Inglés" : "Español"
   };
   guests.forEach((g, idx) => {
-    const p = "Huésped " + (idx + 1) + " · ";
+    const p = "Huésped " + (idx + 1);
     const src = (idx > 0 && g.querySelector('[data-f="mismo"]').checked) ? g1 : g;
-    datos[p + "Nombre"] = val(g, "nombre");
-    datos[p + "Apellidos"] = val(g, "apellidos");
-    datos[p + "DNI / NIE / Pasaporte"] = val(g, "dni").toUpperCase() || "(menor de 16, sin documento)";
-    datos[p + "Fecha de nacimiento"] = fmt(val(g, "nacimiento"));
-    datos[p + "Dirección"] = val(src, "direccion");
-    datos[p + "Código postal"] = val(src, "cp");
-    datos[p + "Provincia"] = val(src, "provincia");
-    datos[p + "Municipio"] = val(src, "municipio");
+    const nac = val(g, "nacimiento"), e = edad(nac);
+    datos["👤 " + p] = val(g, "nombre") + " " + val(g, "apellidos") + (idx === 0 ? "  ·  titular" : "");
+    datos["🪪 " + p + " · Documento"] = val(g, "dni").toUpperCase() || "Sin documento (menor de 16)";
+    datos["🎂 " + p + " · Nacimiento"] = fmt(nac) + (e !== null ? "  (" + e + " años)" : "");
+    datos["🏠 " + p + " · Domicilio"] = val(src, "direccion") + ", " + val(src, "cp") + " " +
+                                        val(src, "municipio") + " (" + val(src, "provincia") + ")";
   });
   const titular = val(g1, "nombre") + " " + val(g1, "apellidos");
-  datos["_subject"] = "Posada del Caminante · Reserva de " + titular + " · " + n +
-                      (n === 1 ? " persona" : " personas") + " (" + fmt($("entrada").value) + ")";
-  datos["_template"] = "table";
+  datos["_subject"] = "🏡 Nueva reserva · " + titular + " · " + txtPersonas + " · " + entrada + " → " + salida;
+  datos["_template"] = "box";
 
   const btn = $("enviar");
   btn.disabled = true; btn.textContent = t("sending");
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CORREO_DESTINO), {
+    const r = await fetch("https://formsubmit.co/ajax/" + FORM_ID, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(datos)
