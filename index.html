@@ -61,7 +61,7 @@
   }
   .hero .place { margin: 0; color: rgba(243,233,220,.8); font-size: .95rem; }
 
-  .wrap { max-width: 660px; margin: -56px auto 0; padding: 0 16px 40px; }
+  .wrap { max-width: 680px; margin: -56px auto 0; padding: 0 16px 40px; }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -75,20 +75,43 @@
   }
   .intro { margin: 0 0 24px; color: var(--muted); font-size: .95rem; }
 
-  fieldset { border: 0; padding: 0; margin: 0 0 26px; }
-  legend {
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  legend, .sub {
     display: flex; align-items: center; gap: 10px; width: 100%;
     font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
     color: var(--olive); margin-bottom: 14px; padding: 0;
   }
-  legend::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  legend::after, .sub::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* Bloque de cada huésped */
+  .guest {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 16px 6px;
+    margin: 0 0 18px;
+    background: #fff;
+  }
+  .guest-head {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 16px;
+  }
+  .guest-num {
+    width: 30px; height: 30px; flex: none; border-radius: 50%;
+    background: var(--brand); color: #f3e9dc;
+    display: grid; place-items: center;
+    font-weight: 600; font-size: .9rem;
+  }
+  .guest-head h3 { font-family: var(--serif); font-size: 1.35rem; font-weight: 600; margin: 0; color: var(--brand); }
+  .guest-head .tag { font-size: .75rem; color: var(--muted); margin-left: auto; }
+  .guest .sub { margin-top: 18px; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
   .full { grid-column: 1 / -1; }
   @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 0; }
 
   label { display: block; font-size: .88rem; font-weight: 500; margin-bottom: 5px; }
-  input {
+  input, select {
     width: 100%;
     padding: 11px 12px;
     font: inherit; color: inherit;
@@ -97,13 +120,19 @@
     border-radius: 8px;
     transition: border-color .15s, box-shadow .15s;
   }
-  input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,139,58,.2); }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,139,58,.2); }
   input.invalid { border-color: var(--error); }
   .hint { font-size: .78rem; color: var(--muted); margin-top: 4px; }
   .err { font-size: .8rem; color: var(--error); margin-top: 3px; }
+  .err:empty { display: none; }
 
+  .check-line {
+    display: flex; gap: 10px; align-items: center;
+    font-size: .9rem; font-weight: 500; margin: 0 0 14px; cursor: pointer;
+  }
+  .check-line input, .consent input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; padding: 0; }
   .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--muted); font-weight: 400; }
-  .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+  .consent input { margin-top: 2px; }
 
   button {
     width: 100%; margin-top: 14px; padding: 15px;
@@ -119,7 +148,7 @@
   .msg.show { display: block; }
 
   .done { text-align: center; padding: 20px 6px 8px; }
-  .done .check {
+  .done .tick {
     width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
     background: #eef1e6; display: grid; place-items: center;
   }
@@ -149,84 +178,36 @@
   <div class="card">
     <form id="form" novalidate>
       <h2>Registro de huéspedes</h2>
-      <p class="intro">Para agilizar tu llegada, rellena tus datos antes de la entrada. Cada huésped mayor de edad debe completar su propio registro.</p>
+      <p class="intro">Para agilizar tu llegada, indica las fechas de tu estancia y los datos de todas las personas que se alojarán.</p>
 
       <!-- Campo trampa anti-spam: los humanos no lo ven -->
       <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <fieldset>
-        <legend>Datos personales</legend>
-        <div class="grid">
-          <div>
-            <label for="nombre">Nombre *</label>
-            <input id="nombre" name="nombre" autocomplete="given-name" required>
-            <div class="err"></div>
-          </div>
-          <div>
-            <label for="apellidos">Apellidos *</label>
-            <input id="apellidos" name="apellidos" autocomplete="family-name" required>
-            <div class="err"></div>
-          </div>
-          <div>
-            <label for="dni">DNI / NIE / Pasaporte *</label>
-            <input id="dni" name="dni" autocomplete="off" required style="text-transform:uppercase">
-            <div class="err"></div>
-          </div>
-          <div>
-            <label for="nacimiento">Fecha de nacimiento *</label>
-            <input id="nacimiento" name="nacimiento" type="date" autocomplete="bday" required>
-            <div class="err"></div>
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Domicilio</legend>
-        <div class="grid">
-          <div class="full">
-            <label for="direccion">Dirección *</label>
-            <input id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso" required>
-            <div class="err"></div>
-          </div>
-          <div>
-            <label for="cp">Código postal *</label>
-            <input id="cp" name="cp" autocomplete="postal-code" inputmode="numeric" required>
-            <div class="hint">Si es español, la provincia se rellena sola.</div>
-            <div class="err"></div>
-          </div>
-          <div>
-            <label for="provincia">Provincia *</label>
-            <input id="provincia" name="provincia" list="provincias" autocomplete="address-level1" required>
-            <datalist id="provincias"></datalist>
-            <div class="err"></div>
-          </div>
-          <div class="full">
-            <label for="municipio">Municipio *</label>
-            <input id="municipio" name="municipio" autocomplete="address-level2" required>
-            <div class="err"></div>
-          </div>
-        </div>
-      </fieldset>
 
       <fieldset>
         <legend>Estancia</legend>
         <div class="grid">
           <div>
             <label for="entrada">Fecha de entrada *</label>
-            <input id="entrada" name="entrada" type="date" required>
+            <input id="entrada" type="date" required>
             <div class="err"></div>
           </div>
           <div>
             <label for="salida">Fecha de salida *</label>
-            <input id="salida" name="salida" type="date" required>
+            <input id="salida" type="date" required>
             <div class="err"></div>
+          </div>
+          <div class="full">
+            <label for="personas">Número de personas *</label>
+            <select id="personas"></select>
           </div>
         </div>
       </fieldset>
 
+      <div id="guests"></div>
+
       <label class="consent">
         <input type="checkbox" id="consentimiento" required>
-        <span>Acepto que La Posada del Caminante trate mis datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.</span>
+        <span>Acepto que La Posada del Caminante trate estos datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.</span>
       </label>
       <div class="err" id="consent-err"></div>
 
@@ -235,11 +216,11 @@
     </form>
 
     <div class="done hidden" id="done" role="status">
-      <div class="check" aria-hidden="true">
+      <div class="tick" aria-hidden="true">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6b7a4b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>
       </div>
       <h2>¡Gracias, <span id="done-nombre"></span>!</h2>
-      <p>Hemos recibido tu registro correctamente.</p>
+      <p id="done-texto">Hemos recibido tu registro correctamente.</p>
       <p>Te esperamos en La Posada del Caminante.</p>
     </div>
   </div>
@@ -250,11 +231,76 @@
   </footer>
 </main>
 
+<template id="guest-tpl">
+  <section class="guest">
+    <div class="guest-head">
+      <span class="guest-num"></span>
+      <h3></h3>
+      <span class="tag"></span>
+    </div>
+    <div class="grid">
+      <div>
+        <label>Nombre *</label>
+        <input data-f="nombre" autocomplete="given-name" required>
+        <div class="err"></div>
+      </div>
+      <div>
+        <label>Apellidos *</label>
+        <input data-f="apellidos" autocomplete="family-name" required>
+        <div class="err"></div>
+      </div>
+      <div>
+        <label>Fecha de nacimiento *</label>
+        <input data-f="nacimiento" type="date" autocomplete="bday" required>
+        <div class="err"></div>
+      </div>
+      <div>
+        <label>DNI / NIE / Pasaporte <span class="dni-req">*</span></label>
+        <input data-f="dni" autocomplete="off" style="text-transform:uppercase">
+        <div class="hint dni-hint hidden">Opcional para menores de 14 años.</div>
+        <div class="err"></div>
+      </div>
+    </div>
+
+    <div class="sub">Domicilio</div>
+    <label class="check-line same-wrap">
+      <input type="checkbox" data-f="mismo" checked>
+      Mismo domicilio que el huésped 1
+    </label>
+    <div class="grid addr">
+      <div class="full">
+        <label>Dirección *</label>
+        <input data-f="direccion" autocomplete="street-address" placeholder="Calle, número, piso" required>
+        <div class="err"></div>
+      </div>
+      <div>
+        <label>Código postal *</label>
+        <input data-f="cp" autocomplete="postal-code" inputmode="numeric" required>
+        <div class="hint">Si es español, la provincia se rellena sola.</div>
+        <div class="err"></div>
+      </div>
+      <div>
+        <label>Provincia *</label>
+        <input data-f="provincia" list="provincias" autocomplete="address-level1" required>
+        <div class="err"></div>
+      </div>
+      <div class="full">
+        <label>Municipio *</label>
+        <input data-f="municipio" autocomplete="address-level2" required>
+        <div class="err"></div>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+  </section>
+</template>
+<datalist id="provincias"></datalist>
+
 <script>
 /* ============ CONFIGURACIÓN ============ */
 // Correo donde llegan los registros. Tras activarlo, FormSubmit te enviará
 // un código aleatorio para poner aquí y que tu correo no se vea en la web.
 const CORREO_DESTINO = "robertodeloma10@gmail.com";
+const MAX_PERSONAS = 10;
 /* ======================================= */
 
 const PROVINCIAS = {
@@ -268,21 +314,86 @@ const PROVINCIAS = {
   "42":"Soria","43":"Tarragona","44":"Teruel","45":"Toledo","46":"Valencia","47":"Valladolid",
   "48":"Bizkaia","49":"Zamora","50":"Zaragoza","51":"Ceuta","52":"Melilla"
 };
-const dl = document.getElementById("provincias");
-Object.values(PROVINCIAS).sort((a,b)=>a.localeCompare(b,"es")).forEach(p => {
-  const o = document.createElement("option"); o.value = p; dl.appendChild(o);
-});
-
 const $ = id => document.getElementById(id);
 const form = $("form");
+const guestsBox = $("guests");
 
-// Autorrellenar provincia desde el código postal español
-$("cp").addEventListener("input", e => {
-  const v = e.target.value.trim();
-  if (/^\d{5}$/.test(v) && PROVINCIAS[v.slice(0,2)]) $("provincia").value = PROVINCIAS[v.slice(0,2)];
+Object.values(PROVINCIAS).sort((a,b)=>a.localeCompare(b,"es")).forEach(p => {
+  const o = document.createElement("option"); o.value = p; $("provincias").appendChild(o);
 });
+for (let n = 1; n <= MAX_PERSONAS; n++) {
+  const o = document.createElement("option");
+  o.value = n; o.textContent = n + (n === 1 ? " persona" : " personas");
+  $("personas").appendChild(o);
+}
 
-// Validación de letra de DNI/NIE (pasaportes se aceptan tal cual)
+const hoy = new Date(); hoy.setHours(0,0,0,0);
+const hoyISO = hoy.toISOString().slice(0,10);
+
+function edad(iso) {
+  const d = new Date(iso); if (isNaN(d)) return null;
+  let e = hoy.getFullYear() - d.getFullYear();
+  const m = hoy.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && hoy.getDate() < d.getDate())) e--;
+  return e;
+}
+
+/* ---------- Bloques de huésped ---------- */
+function crearHuesped(i) {
+  const node = $("guest-tpl").content.firstElementChild.cloneNode(true);
+  node.querySelector(".guest-num").textContent = i;
+  node.querySelector("h3").textContent = "Huésped " + i;
+  node.querySelector(".tag").textContent = i === 1 ? "Titular de la reserva" : "";
+  const f = name => node.querySelector('[data-f="' + name + '"]');
+
+  // ids únicos para que las etiquetas funcionen
+  node.querySelectorAll("[data-f]").forEach(inp => {
+    inp.id = "h" + i + "-" + inp.dataset.f;
+    const lab = inp.closest("div, label")?.querySelector("label");
+    if (lab && lab.tagName === "LABEL" && !lab.contains(inp)) lab.htmlFor = inp.id;
+  });
+
+  f("nacimiento").max = hoyISO;
+
+  // Domicilio compartido con el huésped 1
+  const addr = node.querySelector(".addr");
+  if (i === 1) {
+    node.querySelector(".same-wrap").remove();
+  } else {
+    const toggle = () => addr.classList.toggle("hidden", f("mismo").checked);
+    f("mismo").addEventListener("change", toggle);
+    toggle();
+  }
+
+  // Provincia automática desde CP
+  f("cp").addEventListener("input", e => {
+    const v = e.target.value.trim();
+    if (/^\d{5}$/.test(v) && PROVINCIAS[v.slice(0,2)]) f("provincia").value = PROVINCIAS[v.slice(0,2)];
+  });
+
+  // DNI opcional para menores de 14
+  f("nacimiento").addEventListener("change", () => {
+    const e = edad(f("nacimiento").value);
+    const menor = e !== null && e < 14;
+    node.querySelector(".dni-req").classList.toggle("hidden", menor);
+    node.querySelector(".dni-hint").classList.toggle("hidden", !menor);
+    if (menor && !f("dni").value.trim()) setErr(f("dni"), "");
+  });
+
+  node.querySelectorAll("input").forEach(inp => ["input", "change"].forEach(t =>
+    inp.addEventListener(t, () => { if (inp.value.trim()) setErr(inp, ""); })));
+  return node;
+}
+
+function ajustarHuespedes() {
+  const n = parseInt($("personas").value, 10);
+  while (guestsBox.children.length < n) guestsBox.appendChild(crearHuesped(guestsBox.children.length + 1));
+  while (guestsBox.children.length > n) guestsBox.lastElementChild.remove();
+}
+$("personas").addEventListener("change", ajustarHuespedes);
+ajustarHuespedes();
+
+/* ---------- Validación ---------- */
 function checkDocumento(v) {
   v = v.toUpperCase().replace(/[\s-]/g, "");
   const letras = "TRWAGMYFPDXBNJZSQVHLCKE";
@@ -293,11 +404,8 @@ function checkDocumento(v) {
     const n = parseInt("XYZ".indexOf(m[1]) + m[2], 10);
     return letras[n % 23] === m[3] ? "" : "La letra del NIE no es correcta.";
   }
-  return v.length >= 5 ? "" : "Documento demasiado corto.";
+  return v.length >= 5 ? "" : "Documento no válido.";
 }
-
-const hoy = new Date(); hoy.setHours(0,0,0,0);
-$("nacimiento").max = hoy.toISOString().slice(0,10);
 
 function setErr(input, msg) {
   const box = input.parentElement.querySelector(".err");
@@ -308,21 +416,37 @@ function setErr(input, msg) {
 
 function validar() {
   let ok = true;
-  form.querySelectorAll("input[required]:not([type=checkbox])").forEach(i => {
-    ok = setErr(i, i.value.trim() ? "" : "Campo obligatorio.") && ok;
+  const req = inp => ok = setErr(inp, inp.value.trim() ? "" : "Campo obligatorio.") && ok;
+
+  req($("entrada")); req($("salida"));
+  if ($("entrada").value && $("salida").value && $("salida").value <= $("entrada").value)
+    ok = setErr($("salida"), "Debe ser posterior a la entrada.") && ok;
+
+  [...guestsBox.children].forEach((g, idx) => {
+    const f = name => g.querySelector('[data-f="' + name + '"]');
+    ["nombre", "apellidos", "nacimiento"].forEach(n => req(f(n)));
+
+    const nac = f("nacimiento").value;
+    if (nac && nac > hoyISO) ok = setErr(f("nacimiento"), "La fecha no puede ser futura.") && ok;
+
+    const e = edad(nac);
+    const dni = f("dni").value.trim();
+    if (dni) ok = setErr(f("dni"), checkDocumento(dni)) && ok;
+    else if (!(e !== null && e < 14)) ok = setErr(f("dni"), "Campo obligatorio.") && ok;
+    else setErr(f("dni"), "");
+
+    const compartido = idx > 0 && f("mismo").checked;
+    if (!compartido) ["direccion", "cp", "provincia", "municipio"].forEach(n => req(f(n)));
   });
-  if ($("dni").value.trim()) ok = setErr($("dni"), checkDocumento($("dni").value)) && ok;
-  const nac = $("nacimiento").value;
-  if (nac && new Date(nac) > hoy) ok = setErr($("nacimiento"), "La fecha no puede ser futura.") && ok;
-  const ent = $("entrada").value, sal = $("salida").value;
-  if (ent && sal && sal <= ent) ok = setErr($("salida"), "Debe ser posterior a la entrada.") && ok;
+
   const c = $("consentimiento").checked;
   $("consent-err").textContent = c ? "" : "Debes aceptar para continuar.";
   return ok && c;
 }
+["entrada", "salida"].forEach(id => ["input", "change"].forEach(t =>
+  $(id).addEventListener(t, () => { if ($(id).value) setErr($(id), ""); })));
 
-form.querySelectorAll("input").forEach(i => i.addEventListener("input", () => setErr(i, "")));
-
+/* ---------- Envío ---------- */
 const fmt = s => s ? s.split("-").reverse().join("/") : "";
 
 form.addEventListener("submit", async e => {
@@ -335,21 +459,32 @@ form.addEventListener("submit", async e => {
   }
   if (form._honey.value) return; // bot
 
-  const nombreCompleto = $("nombre").value.trim() + " " + $("apellidos").value.trim();
+  const guests = [...guestsBox.children];
+  const val = (g, n) => g.querySelector('[data-f="' + n + '"]').value.trim();
+  const g1 = guests[0];
+  const n = guests.length;
+
   const datos = {
-    "Nombre": $("nombre").value.trim(),
-    "Apellidos": $("apellidos").value.trim(),
-    "DNI / NIE / Pasaporte": $("dni").value.trim().toUpperCase(),
-    "Fecha de nacimiento": fmt($("nacimiento").value),
-    "Dirección": $("direccion").value.trim(),
-    "Código postal": $("cp").value.trim(),
-    "Provincia": $("provincia").value.trim(),
-    "Municipio": $("municipio").value.trim(),
     "Fecha de entrada": fmt($("entrada").value),
     "Fecha de salida": fmt($("salida").value),
-    "_subject": "Posada del Caminante · Nuevo huésped: " + nombreCompleto + " (" + fmt($("entrada").value) + ")",
-    "_template": "table"
+    "Número de personas": String(n)
   };
+  guests.forEach((g, idx) => {
+    const p = "Huésped " + (idx + 1) + " · ";
+    const src = (idx > 0 && g.querySelector('[data-f="mismo"]').checked) ? g1 : g;
+    datos[p + "Nombre"] = val(g, "nombre");
+    datos[p + "Apellidos"] = val(g, "apellidos");
+    datos[p + "DNI / NIE / Pasaporte"] = val(g, "dni").toUpperCase() || "(menor de 14, sin documento)";
+    datos[p + "Fecha de nacimiento"] = fmt(val(g, "nacimiento"));
+    datos[p + "Dirección"] = val(src, "direccion");
+    datos[p + "Código postal"] = val(src, "cp");
+    datos[p + "Provincia"] = val(src, "provincia");
+    datos[p + "Municipio"] = val(src, "municipio");
+  });
+  const titular = val(g1, "nombre") + " " + val(g1, "apellidos");
+  datos["_subject"] = "Posada del Caminante · Reserva de " + titular + " · " + n +
+                      (n === 1 ? " persona" : " personas") + " (" + fmt($("entrada").value) + ")";
+  datos["_template"] = "table";
 
   const btn = $("enviar");
   btn.disabled = true; btn.textContent = "Enviando…";
@@ -361,7 +496,10 @@ form.addEventListener("submit", async e => {
     });
     const res = await r.json().catch(() => ({}));
     if (r.ok && String(res.success) === "true") {
-      $("done-nombre").textContent = $("nombre").value.trim();
+      $("done-nombre").textContent = val(g1, "nombre");
+      $("done-texto").textContent = n === 1
+        ? "Hemos recibido tu registro correctamente."
+        : "Hemos recibido correctamente el registro de las " + n + " personas.";
       form.classList.add("hidden");
       $("done").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
