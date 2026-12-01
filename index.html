@@ -152,7 +152,16 @@
     transition: background .15s;
   }
   button:hover { background: var(--brand-dark); }
-  button:disabled { opacity: .6; cursor: wait; }
+  button:disabled { opacity: .85; cursor: wait; }
+  .spin {
+    display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: -3px;
+    border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%;
+    animation: girar .8s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
+  .wait { margin-top: 12px; padding: 12px 14px; border-radius: 8px; display: none; background: #f3ece1; color: var(--muted); font-size: .88rem; text-align: center; }
+  .wait.show { display: block; }
 
   .msg { margin-top: 16px; padding: 14px 16px; border-radius: 8px; display: none; background: #fbeaea; color: var(--error); font-size: .9rem; }
   .msg.show { display: block; }
@@ -227,6 +236,7 @@
       <div class="err" id="consent-err"></div>
 
       <button type="submit" id="enviar" data-i18n="submit"></button>
+      <div class="wait" id="wait" role="status" aria-live="polite"></div>
       <div class="msg" id="msg" role="alert"></div>
     </form>
 
@@ -349,7 +359,10 @@ const TEXTOS = {
     town: "Municipio *",
     consent: "Acepto que La Posada del Caminante trate estos datos únicamente para el registro obligatorio de viajeros, conforme al RGPD.",
     submit: "Enviar registro",
-    sending: "Enviando…",
+    sending: "Enviando registro…",
+    wait_slow: "Enviando tu registro… Puede tardar unos segundos, no cierres esta página.",
+    wait_slower: "Ya casi está. El envío va un poco lento, espera un momento más…",
+    err_timeout: "El envío está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo.",
     err_required: "Campo obligatorio.",
     err_after: "Debe ser posterior a la entrada.",
     err_future: "La fecha no puede ser futura.",
@@ -392,7 +405,10 @@ const TEXTOS = {
     town: "Town / City *",
     consent: "I agree that La Posada del Caminante may process this data solely for the mandatory guest registration required by Spanish law, in accordance with the GDPR.",
     submit: "Submit registration",
-    sending: "Sending…",
+    sending: "Sending registration…",
+    wait_slow: "Sending your registration… This can take a few seconds, please don't close this page.",
+    wait_slower: "Almost there. Sending is a little slow, please wait a moment longer…",
+    err_timeout: "Sending is taking too long. Please check your connection and try again.",
     err_required: "This field is required.",
     err_after: "Must be after the check-in date.",
     err_future: "Date cannot be in the future.",
@@ -424,6 +440,8 @@ function aplicarIdioma() {
   [...$("personas").options].forEach(o => o.textContent = o.value + " " + t(o.value === "1" ? "person" : "persons"));
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   if (!$("enviar").disabled) $("enviar").textContent = t("submit");
+  else pintarBotonEnviando();
+  if ($("wait").dataset.k) $("wait").textContent = t($("wait").dataset.k);
   if ($("done-title").dataset.name) pintarGracias();
 }
 
@@ -627,12 +645,21 @@ form.addEventListener("submit", async e => {
   datos["_template"] = "box";
 
   const btn = $("enviar");
-  btn.disabled = true; btn.textContent = t("sending");
+  btn.disabled = true; pintarBotonEnviando();
+  // Avisos de espera: FormSubmit puede tardar unos segundos en enviar el correo
+  const avisar = k => { $("wait").dataset.k = k; $("wait").textContent = t(k); $("wait").classList.add("show"); };
+  const ctrl = new AbortController();
+  const timers = [
+    setTimeout(() => avisar("wait_slow"), 3000),
+    setTimeout(() => avisar("wait_slower"), 15000),
+    setTimeout(() => ctrl.abort(), 60000)
+  ];
   try {
     const r = await fetch("https://formsubmit.co/ajax/" + FORM_ID, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(datos)
+      body: JSON.stringify(datos),
+      signal: ctrl.signal
     });
     const res = await r.json().catch(() => ({}));
     if (r.ok && String(res.success) === "true") {
@@ -646,12 +673,21 @@ form.addEventListener("submit", async e => {
       throw new Error(res.message || "Error " + r.status);
     }
   } catch (err) {
-    $("msg").textContent = t("err_send") + " (" + err.message + ")";
+    $("msg").textContent = err.name === "AbortError" ? t("err_timeout") : t("err_send") + " (" + err.message + ")";
     $("msg").classList.add("show");
   } finally {
+    timers.forEach(clearTimeout);
+    $("wait").classList.remove("show"); $("wait").dataset.k = "";
     btn.disabled = false; btn.textContent = t("submit");
   }
 });
+
+// Botón con animación de carga mientras se envía
+function pintarBotonEnviando() {
+  const btn = $("enviar");
+  btn.innerHTML = '<span class="spin" aria-hidden="true"></span>';
+  btn.append(t("sending"));
+}
 
 /* ---------- Idioma inicial: ?lang=en, elección guardada o idioma del navegador ---------- */
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => cambiarIdioma(b.dataset.lang)));
