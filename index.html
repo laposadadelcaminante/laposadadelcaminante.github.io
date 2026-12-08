@@ -165,6 +165,13 @@
 
   .msg { margin-top: 16px; padding: 14px 16px; border-radius: 8px; display: none; background: #fbeaea; color: var(--error); font-size: .9rem; }
   .msg.show { display: block; }
+  .mail-btn {
+    display: none; margin-top: 12px; padding: 12px;
+    text-align: center; font-weight: 600; text-decoration: none;
+    color: #fff; background: var(--olive); border-radius: 8px;
+  }
+  .mail-btn.show { display: block; }
+  .mail-btn:hover { background: #56633b; }
 
   .done { text-align: center; padding: 20px 6px 8px; }
   .done .tick {
@@ -237,7 +244,10 @@
 
       <button type="submit" id="enviar" data-i18n="submit"></button>
       <div class="wait" id="wait" role="status" aria-live="polite"></div>
-      <div class="msg" id="msg" role="alert"></div>
+      <div class="msg" id="msg" role="alert">
+        <span id="msg-text"></span>
+        <a id="mail-btn" class="mail-btn" href="#" data-i18n="mail_btn"></a>
+      </div>
     </form>
 
     <div class="done hidden" id="done" role="status">
@@ -327,6 +337,9 @@
 const FORM_ID = "d89551ef0a0e4f717b3c00fa1181d6a0";
 const MAX_PERSONAS = 10;
 const EDAD_DNI = 16; // A partir de esta edad el DNI/pasaporte es obligatorio
+// Plan B: si FormSubmit falla, se ofrece enviar los datos por correo a esta dirección
+// (se monta por partes para que los robots que rastrean webs no la lean tal cual).
+const CORREO_RESPALDO = ["laposadadelcaminante", "gmail.com"].join("@");
 /* ======================================= */
 
 /* ---------- Textos en español e inglés ---------- */
@@ -370,7 +383,8 @@ const TEXTOS = {
     err_nie: "La letra del NIE no es correcta.",
     err_doc: "Documento no válido.",
     err_consent: "Debes aceptar para continuar.",
-    err_send: "No se pudo enviar el registro. Inténtalo de nuevo en unos minutos.",
+    err_send: "No se pudo enviar el registro automáticamente. Pulsa el botón de abajo para enviarnos los datos por correo electrónico: ya van escritos, solo tienes que darle a enviar.",
+    mail_btn: "Enviar por correo electrónico",
     done_title: "¡Gracias, {name}!",
     done_one: "Hemos recibido tu registro correctamente.",
     done_many: "Hemos recibido correctamente el registro de las {n} personas.",
@@ -416,7 +430,8 @@ const TEXTOS = {
     err_nie: "The NIE letter is not correct.",
     err_doc: "Invalid document number.",
     err_consent: "You must accept to continue.",
-    err_send: "The registration could not be sent. Please try again in a few minutes.",
+    err_send: "The registration could not be sent automatically. Tap the button below to send us the details by email: they are already filled in, just press send.",
+    mail_btn: "Send by email",
     done_title: "Thank you, {name}!",
     done_one: "We have received your registration.",
     done_many: "We have received the registration for all {n} guests.",
@@ -442,6 +457,7 @@ function aplicarIdioma() {
   if (!$("enviar").disabled) $("enviar").textContent = t("submit");
   else pintarBotonEnviando();
   if ($("wait").dataset.k) $("wait").textContent = t($("wait").dataset.k);
+  if ($("msg").dataset.k) $("msg-text").textContent = t($("msg").dataset.k);
   if ($("done-title").dataset.name) pintarGracias();
 }
 
@@ -607,7 +623,8 @@ const fmt = s => s ? s.split("-").reverse().join("/") : "";
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  $("msg").classList.remove("show");
+  $("msg").classList.remove("show"); $("msg").dataset.k = "";
+  $("mail-btn").classList.remove("show");
   if (!validar()) {
     const first = form.querySelector(".invalid");
     if (first) first.focus();
@@ -673,8 +690,19 @@ form.addEventListener("submit", async e => {
       throw new Error(res.message || "Error " + r.status);
     }
   } catch (err) {
-    $("msg").textContent = err.name === "AbortError" ? t("err_timeout") : t("err_send") + " (" + err.message + ")";
+    // Plan B: correo ya redactado con todos los datos
+    const cuerpo = Object.entries(datos)
+      .filter(([k]) => !k.startsWith("_"))
+      .map(([k, v]) => k + ": " + v)
+      .join("\n");
+    $("mail-btn").href = "mailto:" + CORREO_RESPALDO +
+      "?subject=" + encodeURIComponent(datos["_subject"]) +
+      "&body=" + encodeURIComponent(cuerpo);
+    $("mail-btn").classList.add("show");
+    $("msg").dataset.k = "err_send";
+    $("msg-text").textContent = t("err_send");
     $("msg").classList.add("show");
+    console.warn("Fallo de envío:", err);
   } finally {
     timers.forEach(clearTimeout);
     $("wait").classList.remove("show"); $("wait").dataset.k = "";
