@@ -340,6 +340,10 @@ const EDAD_DNI = 16; // A partir de esta edad el DNI/pasaporte es obligatorio
 // Plan B: si FormSubmit falla, se ofrece enviar los datos por correo a esta dirección
 // (se monta por partes para que los robots que rastrean webs no la lean tal cual).
 const CORREO_RESPALDO = ["laposadadelcaminante", "gmail.com"].join("@");
+// Copia de seguridad en Google: URL de la "aplicación web" de Apps Script (termina en /exec).
+// Guarda cada registro en una hoja de cálculo y, si FormSubmit falla, manda él el correo.
+// Si se deja vacía, solo se usa FormSubmit.
+const GOOGLE_URL = "";
 /* ======================================= */
 
 /* ---------- Textos en español e inglés ---------- */
@@ -661,25 +665,49 @@ form.addEventListener("submit", async e => {
   datos["_subject"] = "🏡 Nueva reserva · " + titular + " · " + txtPersonas + " · " + entrada + " → " + salida;
   datos["_template"] = "box";
 
+  // Datos ordenados para la hoja de Google (una fila por huésped)
+  const registro = {
+    id: new Date().toISOString().replace(/\D/g, "").slice(0, 14) + "-" + Math.random().toString(36).slice(2, 6),
+    entrada: $("entrada").value, salida: $("salida").value, noches, personas: n,
+    idioma: lang === "en" ? "Inglés" : "Español",
+    huespedes: guests.map((g, idx) => {
+      const src = (idx > 0 && g.querySelector('[data-f="mismo"]').checked) ? g1 : g;
+      return {
+        nombre: val(g, "nombre"), apellidos: val(g, "apellidos"),
+        documento: val(g, "dni").toUpperCase(),
+        nacimiento: val(g, "nacimiento"), edad: edad(val(g, "nacimiento")),
+        direccion: val(src, "direccion"), cp: val(src, "cp"),
+        municipio: val(src, "municipio"), provincia: val(src, "provincia")
+      };
+    }),
+    asunto: datos["_subject"],
+    resumen: Object.fromEntries(Object.entries(datos).filter(([k]) => !k.startsWith("_")))
+  };
+
   const btn = $("enviar");
   btn.disabled = true; pintarBotonEnviando();
   // Avisos de espera: FormSubmit puede tardar unos segundos en enviar el correo
   const avisar = k => { $("wait").dataset.k = k; $("wait").textContent = t(k); $("wait").classList.add("show"); };
-  const ctrl = new AbortController();
   const timers = [
     setTimeout(() => avisar("wait_slow"), 3000),
-    setTimeout(() => avisar("wait_slower"), 15000),
-    setTimeout(() => ctrl.abort(), 60000)
+    setTimeout(() => avisar("wait_slower"), 15000)
   ];
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + FORM_ID, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(datos),
-      signal: ctrl.signal
-    });
-    const res = await r.json().catch(() => ({}));
-    if (r.ok && String(res.success) === "true") {
+    // Se envía a la vez a FormSubmit (correo) y a Google (hoja de cálculo)
+    const [fs, gg] = await Promise.allSettled([
+      conLimite(25000, s => enviarFormSubmit(datos, s)),
+      conLimite(45000, s => enviarGoogle({ accion: "guardar", ...registro }, s))
+    ]);
+    if (fs.status === "rejected") console.warn("FormSubmit falló:", fs.reason);
+    if (gg.status === "rejected") console.warn("Google falló:", gg.reason);
+    let ok = fs.status === "fulfilled";
+    if (!ok && gg.status === "fulfilled") {
+      // FormSubmit ha fallado, pero los datos ya están en la hoja: Google manda el aviso por correo
+      await conLimite(45000, s => enviarGoogle({ accion: "avisar", ...registro }, s))
+        .catch(e => console.warn("El aviso por Google falló:", e));
+      ok = true;
+    }
+    if (ok) {
       $("done-title").dataset.name = val(g1, "nombre");
       $("done-title").dataset.n = String(n);
       pintarGracias();
@@ -687,7 +715,7 @@ form.addEventListener("submit", async e => {
       $("done").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      throw new Error(res.message || "Error " + r.status);
+      throw new Error("Ningún servicio de envío respondió");
     }
   } catch (err) {
     // Plan B: correo ya redactado con todos los datos
@@ -709,6 +737,32 @@ form.addEventListener("submit", async e => {
     btn.disabled = false; btn.textContent = t("submit");
   }
 });
+
+// Ejecuta un envío cancelándolo si tarda más de "ms" milisegundos
+function conLimite(ms, fn) {
+  const c = new AbortController();
+  const tm = setTimeout(() => c.abort(), ms);
+  return fn(c.signal).finally(() => clearTimeout(tm));
+}
+
+async function enviarFormSubmit(datos, signal) {
+  const r = await fetch("https://formsubmit.co/ajax/" + FORM_ID, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(datos),
+    signal
+  });
+  const res = await r.json().catch(() => ({}));
+  if (!(r.ok && String(res.success) === "true")) throw new Error(res.message || "Error " + r.status);
+}
+
+async function enviarGoogle(payload, signal) {
+  if (!GOOGLE_URL) throw new Error("Google no configurado");
+  // Sin cabeceras extra para que el navegador no haga la comprobación previa (CORS)
+  const r = await fetch(GOOGLE_URL, { method: "POST", body: JSON.stringify(payload), signal });
+  const res = await r.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.error || "Error " + r.status);
+}
 
 // Botón con animación de carga mientras se envía
 function pintarBotonEnviando() {
